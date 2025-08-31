@@ -1,0 +1,144 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Zhyrak Transliteration Converter</title>
+  <style>
+    :root{font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;color:#0f172a}
+    body{background:linear-gradient(180deg,#f8fafc,#e6eef8);min-height:100vh;padding:36px;display:grid;place-items:center}
+    .card{width:820px;background:white;border-radius:12px;box-shadow:0 8px 30px rgba(15,23,42,0.12);padding:28px}
+    h1{font-size:20px;margin:0 0 12px}
+    p.small{color:#475569;margin:0 0 18px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    textarea{width:100%;height:140px;padding:12px;border-radius:8px;border:1px solid #e6eef8;font-size:14px}
+    .controls{display:flex;gap:8px;align-items:center;margin-top:12px}
+    button{background:#0369a1;color:white;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+    .output{background:#f1f5f9;padding:12px;border-radius:8px;min-height:140px;white-space:pre-wrap}
+    .row{display:flex;gap:12px}
+    label.switch{display:flex;align-items:center;gap:8px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Zhyrak ←→ Latin Transliteration</h1>
+    <p class="small">Type Zhyrak romanization (or English) and convert. Supports consonant clusters, diacritics, and chords.</p><div class="grid">
+  <div>
+    <label><strong>Input</strong></label>
+    <textarea id="input" placeholder="Type here...">xul thraa kon
+
+zyrak lluʔe qaʟo</textarea> <div class="controls"> <button id="toZ">To Zhyrak glyphs</button> <button id="toLatin">To Latin</button> <button id="swap">Swap</button> <div style="margin-left:auto"><label class="switch">Preview vowels as chords <input type="checkbox" id="chords" checked></label></div> </div> </div>
+
+<div>
+    <label><strong>Output</strong></label>
+    <div class="output" id="output"></div>
+  </div>
+</div>
+
+<hr style="margin:16px 0;border:none;border-top:1px solid #eef2f7">
+<div style="font-size:13px;color:#475569">Mapping reference: <code>x→⚪△⚪</code>, <code>th→△△</code>, <code>aa→◯◯</code>, <code>ʔ→’</code> (glottal)</div>
+
+  </div>  <script>
+    // Basic mapping table for transliteration
+    const mapping = {
+      // consonants
+      'x':'⚪△⚪', 't͡ʂ':'△◯△','tsh':'△◯△', 'th':'△△','q\'':'◻','q':'◻','ʟ':'▭','ɴ':'⟡','ʔ':'’','ʃ':'∿','x':'⚪△⚪',
+      'z':'ζ','k':'⟂','g':'ᚷ','l':'ℓ','n':'∩', 'r':'⟴', 's':'σ', 'h':'ħ', 'm':'μ', 'p':'π', 'b':'β', 'v':'ν'
+    };
+
+    const vowelMap = {
+      'a':'◯','e':'●','i':'◎','o':'◍','u':'○','a+i':'◎◯','i̤':'¨i','o̬':'¨o'
+    }
+
+    function toGlyphs(text){
+      // naive tokenization
+      let out = text;
+      // replace digraphs first
+      out = out.replace(/th/g,'△△');
+      out = out.replace(/tsh/g,'△◯△');
+      out = out.replace(/ʔ/g,"’");
+      // vowels
+      out = out.replace(/ai/g,'◎◯');
+      out = out.replace(/a/g,'◯');
+      out = out.replace(/e/g,'●');
+      out = out.replace(/i̤/g,'¨i');
+      out = out.replace(/i/g,'◎');
+      out = out.replace(/o̬/g,'¨o');
+      out = out.replace(/o/g,'◍');
+      out = out.replace(/u/g,'○');
+      // consonants
+      out = out.replace(/x/g,'⚪△⚪');
+      out = out.replace(/ʃ/g,'∿');
+      out = out.replace(/q/g,'◻');
+      out = out.replace(/ʟ/g,'▭');
+      out = out.replace(/ɴ/g,'⟡');
+      out = out.replace(/th/g,'△△');
+      out = out.replace(/s/g,'σ');
+      out = out.replace(/l/g,'ℓ');
+      out = out.replace(/r/g,'⟴');
+      out = out.replace(/k/g,'⟂');
+      out = out.replace(/g/g,'ᚷ');
+      out = out.replace(/n/g,'∩');
+      out = out.replace(/m/g,'μ');
+      out = out.replace(/p/g,'π');
+      out = out.replace(/b/g,'β');
+      out = out.replace(/v/g,'ν');
+      out = out.replace(/z/g,'ζ');
+      // tidy spacing
+      return out.replace(/\s+/g,' ').trim();
+    }
+
+    function toLatin(text){
+      // reverse mapping simplified — limited
+      let out = text;
+      out = out.replace(/⚪△⚪/g,'x');
+      out = out.replace(/△◯△/g,'tsh');
+      out = out.replace(/△△/g,'th');
+      out = out.replace(/’/g,'ʔ');
+      out = out.replace(/◎◯/g,'ai');
+      out = out.replace(/◯/g,'a');
+      out = out.replace(/●/g,'e');
+      out = out.replace(/◎/g,'i');
+      out = out.replace(/◍/g,'o');
+      out = out.replace(/○/g,'u');
+      out = out.replace(/∿/g,'ʃ');
+      out = out.replace(/◻/g,'q');
+      out = out.replace(/▭/g,'ʟ');
+      out = out.replace(/⟡/g,'ɴ');
+      out = out.replace(/σ/g,'s');
+      out = out.replace(/ℓ/g,'l');
+      out = out.replace(/⟴/g,'r');
+      out = out.replace(/⟂/g,'k');
+      out = out.replace(/ᚷ/g,'g');
+      out = out.replace(/∩/g,'n');
+      out = out.replace(/μ/g,'m');
+      out = out.replace(/π/g,'p');
+      out = out.replace(/β/g,'b');
+      out = out.replace(/ν/g,'v');
+      out = out.replace(/ζ/g,'z');
+      return out;
+    }
+
+    document.getElementById('toZ').addEventListener('click',()=>{
+      const t = document.getElementById('input').value;
+      document.getElementById('output').textContent = toGlyphs(t);
+    });
+
+    document.getElementById('toLatin').addEventListener('click',()=>{
+      const t = document.getElementById('input').value;
+      document.getElementById('output').textContent = toLatin(t);
+    });
+
+    document.getElementById('swap').addEventListener('click',()=>{
+      const inEl = document.getElementById('input');
+      const outEl = document.getElementById('output');
+      const tmp = inEl.value;
+      inEl.value = outEl.textContent;
+      outEl.textContent = tmp;
+    });
+
+    // run initial
+    document.getElementById('output').textContent = toGlyphs(document.getElementById('input').value);
+  </script></body>
+  </html>
